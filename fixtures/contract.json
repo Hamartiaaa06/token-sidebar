@@ -1,0 +1,95 @@
+{
+  "snapshot": {
+    "generatedAtMs": 1797843600000,
+    "limits": {
+      "connection": { "kind": "connected" },
+      "providers": [
+        {
+          "id": "claude", "name": "Claude",
+          "fiveHour": { "kind": "known", "usedPercent": 23.5, "resetsAtMs": 1797850800000, "capturedAtMs": 1797843540000 },
+          "sevenDay": { "kind": "reset", "resetAtMs": 1797840000000, "capturedAtMs": 1797836400000 }
+        },
+        {
+          "id": "gemini", "name": "Gemini",
+          "fiveHour": { "kind": "known", "usedPercent": 3.5, "resetsAtMs": 1797850800000, "capturedAtMs": 1797843540000 },
+          "sevenDay": { "kind": "known", "usedPercent": 81.25, "resetsAtMs": 1798268400000, "capturedAtMs": 1797843540000 }
+        },
+        { "id": "codex", "name": "GPT Astra", "fiveHour": { "kind": "unknown" }, "sevenDay": { "kind": "unknown" } }
+      ]
+    },
+    "projects": [
+      {
+        "projectKey": "C--work-App", "name": "App", "colorIndex": 0, "working": true, "lastActiveMs": 1797843590000,
+        "latestTitle": "Add login", "folderFound": true,
+        "today": { "activeMs": 3600000, "share": 1.0, "sessions": 1 },
+        "last7Days": { "activeMs": 7200000, "share": 0.75, "sessions": 3 }
+      },
+      {
+        "projectKey": "D--work-Old", "name": "Old", "colorIndex": 1, "working": false, "lastActiveMs": 1797600000000,
+        "latestTitle": null, "folderFound": false,
+        "today": { "activeMs": 0, "share": 0.0, "sessions": 0 },
+        "last7Days": { "activeMs": 600000, "share": 0.25, "sessions": 1 }
+      }
+    ],
+    "days": [
+      { "date": "2026-12-16", "activeMs": 0 }, { "date": "2026-12-17", "activeMs": 0 }, { "date": "2026-12-18", "activeMs": 600000 },
+      { "date": "2026-12-19", "activeMs": 0 }, { "date": "2026-12-20", "activeMs": 0 }, { "date": "2026-12-21", "activeMs": 3600000 },
+      { "date": "2026-12-22", "activeMs": 3600000 }
+    ],
+    "scan": { "complete": true, "logsDirFound": true, "files": 52, "lastError": null }
+  },
+  "limitWindows": [
+    { "kind": "unknown" },
+    { "kind": "known", "usedPercent": 41.2, "resetsAtMs": 1797850800000, "capturedAtMs": 1797843540000 },
+    { "kind": "reset", "resetAtMs": 1797840000000, "capturedAtMs": 1797836400000 }
+  ],
+  "connections": [{ "kind": "notConnected" }, { "kind": "connected" }, { "kind": "otherStatusLine" }, { "kind": "unreadable", "message": "bad" }],
+  "settings": { "alertsEnabled": true, "startWithWindows": false, "openOnHover": true, "showAgentMonitor": true },
+  "windowShape": { "solid": [{ "x": 0, "y": 0, "w": 80, "h": 400 }], "hit": [{ "x": 0, "y": 20, "w": 32, "h": 52 }], "widthPx": 80, "heightPx": 400, "topPx": 150 },
+  "shortcutsState": {
+    "groups": [
+      { "id": "apps", "name": "Apps", "icon": "app", "custom": false },
+      { "id": "custom-1", "name": "School", "icon": "star", "custom": true }
+    ],
+    "items": [
+      {
+        "id": "a1", "name": "Editor", "path": "C:\\Users\\me\\Desktop\\Editor.lnk", "originalPath": "C:\\Users\\me\\Desktop\\Editor.lnk",
+        "kind": "app", "source": "desktop", "groupId": "apps", "iconDataUrl": "data:image/png;base64,iVBORw0KGgo=", "hidden": false
+      },
+      {
+        "id": "b2", "name": "Projects", "path": "C:\\Users\\Public\\Desktop\\Projects", "originalPath": "C:\\Users\\Public\\Desktop\\Projects",
+        "kind": "folder", "source": "publicDesktop", "groupId": "custom-1", "iconDataUrl": null, "hidden": true
+      },
+      {
+        "id": "c3", "name": "notes.txt", "path": "C:\\Users\\me\\Vault\\notes.txt", "originalPath": "C:\\Users\\me\\Desktop\\notes.txt",
+        "kind": "file", "source": "vault", "groupId": "apps", "iconDataUrl": null, "hidden": false
+      }
+    ],
+    "vaultCount": 1,
+    "desktopCount": 2
+  },
+  "shortcutsConfig": {
+    "groups": [{ "id": "custom-1", "name": "School", "icon": "star", "custom": true }],
+    "overrides": { "b2": "custom-1" },
+    "hiddenIds": ["b2"]
+  },
+  "vaultReport": { "moved": 2, "skipped": ["C:\\Users\\Public\\Desktop\\Projects"] },
+  "agentsSnapshot": {
+    "generatedAtMs": 1797843600000,
+    "workingCount": 1,
+    "needsInputCount": 1,
+    "active": [
+      {"id":"thread-1","title":"Build the monitor","provider":"Claude","model":"claude-sonnet-5-6","status":"working","detail":"Running a command","source":"t3","isSubagent":false,"parentTitle":null,"startedAtMs":1797843000000,"updatedAtMs":1797843500000},
+      {"id":"thread-2","title":"Review it","provider":"GPT Astra","model":"gpt-6.3-astra","status":"needsInput","detail":"Needs your answer","source":"t3","isSubagent":true,"parentTitle":"Build the monitor","startedAtMs":1797843000000,"updatedAtMs":1797843500000},
+      {"id":"claude-session-1","title":"App","provider":"Claude","model":null,"status":"waiting","detail":null,"source":"claudeCli","isSubagent":false,"parentTitle":null,"startedAtMs":1797843000000,"updatedAtMs":1797843500000},
+      {"id":"codex-42","title":"Codex CLI","provider":"GPT Astra","model":null,"status":"waiting","detail":"Process running","source":"codexCli","isSubagent":false,"parentTitle":null,"startedAtMs":1797843000000,"updatedAtMs":1797843500000}
+    ],
+    "recent": [
+      {"id":"thread-3","title":"Plan","provider":"Gemini","model":"gemini-4-neon","status":"completed","detail":null,"source":"t3","isSubagent":false,"parentTitle":null,"startedAtMs":1797843000000,"updatedAtMs":1797843500000},
+      {"id":"thread-4","title":"Broken","provider":"CLI","model":null,"status":"failed","detail":"Run failed","source":"t3","isSubagent":false,"parentTitle":null,"startedAtMs":1797843000000,"updatedAtMs":1797843500000},
+      {"id":"thread-5","title":"Stopped","provider":"Claude","model":null,"status":"cancelled","detail":"Interrupted","source":"t3","isSubagent":false,"parentTitle":null,"startedAtMs":1797843000000,"updatedAtMs":1797843500000}
+    ],
+    "t3Found": true
+  },
+  "monitorState": { "x": 1560, "y": 24, "collapsed": false, "widthPx": 420, "heightPx": 520 }
+}

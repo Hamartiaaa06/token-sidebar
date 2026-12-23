@@ -1,0 +1,381 @@
+/* Sidebar shape and motion. Owner: sidebar agent.
+   The visible shape is one black silhouette fused to the right screen edge. Its parts (body, card, flares)
+   are sized from CSS variables that src/sidebar/index.ts sets through the CSSOM (no inline style attributes). */
+:root {
+  --sb-black: #050506;
+  --sb-track: #2b2b31;
+  --sb-r: 22px;
+  --sb-fr: 16px;
+  --sb-card-full: 258px;
+  --flare: 20px;
+  --body-w: 32px;
+  --body-h: 52px;
+  /* Until the script runs: the middle of the small cold-start window. */
+  --body-y: calc(50% - 26px);
+  --card-w: 0px;
+  --card-h: 88px;
+  --card-y: 0px;
+  --strip-w: 80px;
+  --morph: var(--morph-ms) var(--ease-spring);
+  --body-morph: var(--morph);
+  /* Closing: the card fades out in place first, then the body shrinks and the rings fade with it. So no card text is cut and no card hangs loose. */
+  --fade: calc(var(--morph-ms) * 0.3);
+  --shrink: cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+
+.sb {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--font);
+  color: var(--text);
+}
+/* No overshoot when the body shrinks: coming from the full window, the spring would shrink it to almost nothing. */
+.sb[data-from="settings"] { --body-morph: var(--morph-ms) var(--shrink); }
+.sb[data-shell="collapsed"]:not([data-from="settings"]) { --body-morph: calc(var(--morph-ms) - var(--fade)) var(--shrink) var(--fade); }
+.sb :where(button) {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.sb :where(button):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.sb [hidden] { display: none !important; }
+
+/* ---------- body: tab, strip or settings block ---------- */
+.sb-body {
+  position: absolute;
+  right: 0;
+  top: var(--body-y);
+  width: var(--body-w);
+  height: var(--body-h);
+  background: var(--sb-black);
+  border-radius: 12px 0 0 12px;
+  pointer-events: auto;
+  transition: top var(--body-morph), width var(--body-morph), height var(--body-morph), border-radius var(--body-morph);
+}
+/* Click mode: the closed tab is a button. The variable also recolours the flares. */
+.sb[data-open-mode="click"][data-shell="collapsed"] .sb-body { cursor: pointer; }
+.sb[data-open-mode="click"][data-shell="collapsed"] .sb-body:hover { --sb-black: #1c1c22; }
+/* The strip rolls up at full width while its rings fade, and only then narrows into the tab. Narrowing first would slice the labels. */
+.sb[data-shell="collapsed"]:not([data-from="settings"]) .sb-body {
+  transition: top var(--body-morph), height var(--body-morph), border-radius var(--body-morph), width calc(var(--morph-ms) * 0.4) var(--shrink) calc(var(--morph-ms) * 0.6);
+}
+.sb[data-shell="strip"] .sb-body { border-radius: var(--sb-r) 0 0 var(--sb-r); }
+.sb[data-shell="strip"][data-card="open"][data-join-top] .sb-body { border-top-left-radius: 0; }
+.sb[data-shell="strip"][data-card="open"][data-join-bottom] .sb-body { border-bottom-left-radius: 0; }
+.sb[data-shell="settings"] .sb-body { border-radius: 28px 0 0 28px; }
+
+/* Concave fillets where the shape meets the screen edge. The quarter circle is cut out of a square. */
+.sb-body::before,
+.sb-body::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: var(--flare);
+  height: calc(var(--flare) + 1px); /* overlaps the shape, or a hairline shows at 125% scale */
+}
+.sb-body::before {
+  top: calc(-1 * var(--flare));
+  background: radial-gradient(circle at 0 0, transparent calc(var(--flare) - 0.6px), var(--sb-black) calc(var(--flare) - 0.1px));
+}
+.sb-body::after {
+  bottom: calc(-1 * var(--flare));
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--flare) - 0.6px), var(--sb-black) calc(var(--flare) - 0.1px));
+}
+
+.sb-dot {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.45);
+  transition: opacity var(--fade) linear calc(var(--morph-ms) * 0.6), transform var(--body-morph), background 200ms linear;
+}
+.sb[data-alert="warn"] .sb-dot { background: var(--warn); box-shadow: 0 0 6px var(--warn); transform: scale(1.35); }
+.sb[data-alert="danger"] .sb-dot { background: var(--danger); box-shadow: 0 0 7px var(--danger); transform: scale(1.7); }
+.sb:not([data-shell="collapsed"]) .sb-dot { opacity: 0; transform: scale(0.3); transition: opacity var(--fade) linear, transform var(--body-morph); }
+
+/* ---------- strip content ---------- */
+.sb-strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  /* The parts keep their final place at the right edge, and the growing body uncovers them. */
+  align-items: flex-end;
+  padding: 12px 0 8px;
+  overflow: hidden;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity var(--fade) linear;
+}
+.sb[data-shell="strip"] .sb-strip { opacity: 1; }
+/* Closing: the rings stay until the body shrinks and fade with it, or an empty black strip would show. */
+.sb[data-shell="collapsed"] .sb-strip { transition: opacity calc(var(--morph-ms) * 0.35) linear var(--fade); }
+
+/* ---------- rings ---------- */
+.sb-usage, .sb-projects { display: flex; flex-direction: column; width: var(--strip-w); flex: none; }
+.sb-ring { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.sb-ring-usage { --c: var(--accent-green); height: 76px; padding-top: 1px; }
+.sb-ring-project { height: 52px; padding-top: 8px; }
+.sb-ring-art { position: relative; display: block; flex: none; }
+.sb-ring-svg { display: block; }
+.sb-ring-track, .sb-ring-arc { fill: none; stroke-width: 4.5; transform-box: fill-box; transform-origin: 50% 50%; transform: rotate(-90deg); }
+.sb-ring-project :is(.sb-ring-track, .sb-ring-arc), .sb-status :is(.sb-ring-track, .sb-ring-arc) { stroke-width: 3.5; }
+.sb-ring-track { stroke: var(--sb-track); }
+.sb-ring-arc {
+  stroke: var(--c, var(--ring-0));
+  stroke-linecap: round;
+  stroke-dasharray: var(--fill, 0) 100;
+  transition: stroke-dasharray 500ms var(--ease-spring), stroke 200ms linear;
+}
+.sb-ring[data-empty] .sb-ring-arc { opacity: 0; }
+.sb-ring[data-color="0"] { --c: var(--ring-0); }
+.sb-ring[data-color="1"] { --c: var(--ring-1); }
+.sb-ring[data-color="2"] { --c: var(--ring-2); }
+.sb-ring[data-color="3"] { --c: var(--ring-3); }
+.sb-ring[data-color="4"] { --c: var(--ring-4); }
+.sb-ring[data-color="5"] { --c: var(--ring-5); }
+.sb-ring[data-color="6"] { --c: var(--ring-6); }
+.sb-ring[data-color="7"] { --c: var(--ring-7); }
+.sb-ring[data-level="warn"] { --c: var(--warn); }
+.sb-ring[data-level="danger"] { --c: var(--danger); }
+.sb-ring[data-state="unknown"] .sb-ring-track { stroke: #55555f; stroke-dasharray: 2.5 4; }
+.sb-ring-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: transform var(--morph);
+}
+.sb-ring-usage .sb-ring-text { font-size: 12.5px; }
+.sb-ring-usage[data-state="reset"] .sb-ring-text { font-size: 10.5px; }
+.sb-ring-usage[data-state="unknown"] .sb-ring-text { color: var(--text-dim); }
+.sb-ring-usage[data-level="warn"] .sb-ring-text { color: var(--warn); }
+.sb-ring-usage[data-level="danger"] .sb-ring-text { color: var(--danger); }
+.sb-ring-project .sb-ring-text { font-size: 11px; letter-spacing: 0.02em; }
+.sb-ring-label { margin-top: 5px; font-size: 11.5px; line-height: 15px; color: var(--text); white-space: nowrap; }
+.sb-ring:hover .sb-ring-text,
+.sb-ring.is-active .sb-ring-text { transform: scale(1.08); }
+.sb-ring:focus-visible { outline: none; }
+.sb-ring:focus-visible .sb-ring-art { outline: 2px solid #fff; outline-offset: 2px; border-radius: 50%; }
+
+/* Working: a green dot, bottom right. Pinned: a white pin badge, top right. */
+.sb-ring.is-working .sb-ring-art::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  box-shadow: 0 0 0 2.5px var(--sb-black);
+  animation: sb-pulse 1.8s ease-in-out infinite;
+}
+.sb-pinned {
+  position: absolute;
+  right: -5px;
+  top: -4px;
+  display: none;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 0 0 2px var(--sb-black);
+}
+.sb-pinned svg { fill: currentColor; }
+.sb-ring.is-pinned .sb-pinned { display: grid; }
+
+.sb-divider { flex: none; width: 36px; height: 1px; margin: 0 calc((var(--strip-w) - 36px) / 2) 4px 0; background: var(--line); }
+
+.sb-more {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 22px;
+  margin: 4px calc((var(--strip-w) - 44px) / 2) 4px 0;
+  border-radius: 11px;
+  background: #17171c;
+  color: var(--text);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.sb-more:hover { background: #24242b; }
+
+/* ---------- project area without projects ---------- */
+.sb-status { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; width: var(--strip-w); height: 92px; padding-top: 9px; text-align: center; }
+.sb-status:focus-visible { outline-offset: -4px; border-radius: 12px; }
+.sb-status-text { font-size: 11px; line-height: 14px; color: var(--text-dim); max-width: 66px; }
+.sb-status .sb-ring-track { stroke: #55555f; stroke-dasharray: 2.5 4; }
+.sb-status .sb-ring-arc { opacity: 0; }
+.sb-status[data-state="scanning"] .sb-ring-track { stroke: var(--sb-track); stroke-dasharray: none; }
+.sb-status[data-state="scanning"] .sb-ring-arc { --fill: 28; --c: var(--text-dim); opacity: 1; animation: sb-spin 1.1s linear infinite; transition: none; }
+@keyframes sb-spin { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+/* Colour, not opacity: the ring behind must not show through. */
+@keyframes sb-pulse { 50% { background: #1c6b3a; } }
+
+/* ---------- hover card: grows out of the strip as part of the same silhouette ---------- */
+.sb-card {
+  position: absolute;
+  right: calc(var(--body-w) - 1px);
+  top: calc(var(--body-y) + var(--card-y));
+  width: var(--card-w);
+  height: var(--card-h);
+  pointer-events: auto;
+  opacity: 0;
+  /* Closing: fade in place at full size, then let go of it. */
+  transition: opacity var(--fade) linear, width 0s linear var(--fade), right 0s linear var(--fade), top 0s linear var(--fade);
+}
+.sb[data-card="open"] .sb-card { opacity: 1; transition: opacity calc(var(--fade) / 2) linear, width var(--morph), right var(--morph); }
+/* Gliding to another ring is quicker than opening, so the card keeps up with the pointer. */
+.sb[data-card="open"][data-glide] .sb-card { --glide: calc(var(--morph-ms) * 0.6) var(--ease-spring); transition: opacity calc(var(--fade) / 2) linear, width var(--morph), right var(--morph), top var(--glide), height var(--glide); }
+.sb-card[inert] { pointer-events: none; }
+.sb-card-inner {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sb-black);
+  border-radius: 24px 0 0 24px;
+}
+.sb-card::before,
+.sb-card::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  width: var(--sb-fr);
+  height: calc(var(--sb-fr) + 1px);
+  /* After the card has room for them: they would stick out of a card that is still narrow or still at the strip's end. */
+  transition: opacity var(--fade) linear var(--fade);
+}
+.sb[data-join-top] .sb-card::before,
+.sb[data-join-bottom] .sb-card::after { opacity: 0; transition: none; }
+.sb-card::before {
+  top: calc(-1 * var(--sb-fr));
+  background: radial-gradient(circle at 0 0, transparent calc(var(--sb-fr) - 0.6px), var(--sb-black) calc(var(--sb-fr) - 0.1px));
+}
+.sb-card::after {
+  bottom: calc(-1 * var(--sb-fr));
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--sb-fr) - 0.6px), var(--sb-black) calc(var(--sb-fr) - 0.1px));
+}
+.sb-card-content {
+  position: absolute;
+  /* Fixed to the moving edge, so the text slides out from behind the strip with the shape. */
+  left: 0;
+  top: 0;
+  width: var(--sb-card-full);
+  height: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px 0 24px;
+}
+.sb-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 24px; }
+.sb-card-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-pin { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; color: var(--text-dim); }
+.sb-pin:hover { color: #fff; background: #1c1c22; }
+.sb-pin[aria-pressed="true"] { color: #fff; }
+.sb-pin[aria-pressed="true"] svg { fill: currentColor; }
+
+.sb-kind { display: none; }
+.sb-card[data-kind="usage"] [data-for="usage"],
+.sb-card[data-kind="message"] [data-for="message"],
+.sb-card[data-kind="project"] [data-for="project"] { display: block; }
+
+.sb-limit { --tone: var(--accent-green); margin-top: 8px; }
+.sb-limit[data-level="warn"] { --tone: var(--warn); }
+.sb-limit[data-level="danger"] { --tone: var(--danger); }
+.sb-limit-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 18px; white-space: nowrap; }
+.sb-limit-value { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sb-limit[data-level="warn"] .sb-limit-value, .sb-limit[data-level="danger"] .sb-limit-value { color: var(--tone); }
+.sb-meter { height: 5px; margin: 3px 0; border-radius: 3px; background: var(--sb-track); overflow: hidden; }
+.sb-meter-fill { height: 100%; width: var(--fill, 0%); border-radius: 3px; background: var(--tone); }
+.sb-updated { margin-top: 10px; }
+.sb-line { font-size: 12px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-dim { color: var(--text-dim); }
+.sb-msg {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-dim);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.sb-activity.is-working::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  vertical-align: 1px;
+}
+.sb-caption { margin-top: 10px; font-size: 10.5px; line-height: 14px; color: var(--text-dim); }
+.sb-stats { display: grid; grid-template-columns: 1.3fr 1fr 0.9fr; gap: 8px; }
+.sb-stat { display: flex; flex-direction: column; min-width: 0; }
+.sb-stat-v { font-size: 15px; line-height: 21px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sb-stat-c { font-size: 10.5px; line-height: 14px; color: var(--text-dim); white-space: nowrap; }
+.sb-action {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 30px;
+  margin-top: 12px;
+  border-radius: 10px;
+  background: #1f1f26;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sb-action:hover { background: #2b2b34; }
+.sb-action:disabled { background: #121216; color: var(--text-dim); font-weight: 400; cursor: default; }
+.sb-error {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--danger);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ---------- gear: a detached round button below the shape ---------- */
+.sb-gear {
+  position: absolute;
+  right: calc(var(--strip-w) / 2 - 21px);
+  top: calc(var(--body-y) + var(--body-h) + 8px);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--sb-black);
+  pointer-events: auto;
+  transition: top var(--body-morph), opacity var(--fade) linear, transform var(--morph), background 120ms linear;
+}
+/* Bridges the gap above the gear, so a slow move to it does not count as leaving. */
+.sb-gear::before { content: ""; position: absolute; inset: -8px 0 50%; }
+.sb-gear:hover { background: #17171c; }
+.sb-gear[aria-expanded="true"] { background: #17171c; }
+.sb[data-shell="collapsed"] .sb-gear { opacity: 0; transform: scale(0.5); pointer-events: none; }
+.sb-gear[inert] { pointer-events: none; }
+
+@media (forced-colors: active) {
+  .sb { forced-color-adjust: none; } /* the shape, tab dot and working dot are drawn with backgrounds only */
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb *, .sb *::before, .sb *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation: none !important; }
+}

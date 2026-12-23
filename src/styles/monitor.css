@@ -1,0 +1,136 @@
+/* The agent monitor window. Everything is scoped to .mon, the sidebars load this file too. */
+.mon {
+  position: fixed;
+  inset: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.mon [hidden] { display: none; }
+
+.mon-pill,
+.mon-card {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  background: #050506;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+.mon-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 14px;
+  border-radius: var(--radius-pill);
+  font: 600 12px var(--font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.mon-pill .mon-count { flex: 1; text-align: left; white-space: nowrap; }
+.mon-pill svg { color: var(--text-dim); }
+
+.mon-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #55555f; }
+.mon[data-dot="working"] .mon-dot { background: var(--accent-green); animation: mon-pulse 1.6s ease-in-out infinite; }
+.mon[data-dot="input"] .mon-dot { background: var(--warn); animation: mon-pulse 1s ease-in-out infinite; }
+@keyframes mon-pulse { 50% { opacity: 0.35; transform: scale(0.8); } }
+
+.mon-pips { display: flex; gap: 3px; }
+.mon-pip { width: 6px; height: 6px; border-radius: 50%; background: var(--provider); }
+.mon .p-claude { --provider: #e0825f; }
+.mon .p-gemini { --provider: #6ea8fe; }
+.mon .p-astra { --provider: #34d3b0; }
+.mon .p-cli { --provider: #9a9aa5; }
+
+.mon-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  animation: mon-in 140ms ease-out;
+}
+@keyframes mon-in { from { opacity: 0; } }
+.mon-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: grab;
+}
+.mon-head h1 { flex: 1; margin: 0; font-size: 12px; font-weight: 600; }
+.mon-btn {
+  /* Above the corner resize handle. */
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-dim);
+  font: 12px var(--font);
+  cursor: pointer;
+}
+.mon-btn:hover { background: var(--bg-hover); color: var(--text); }
+.mon button:focus-visible { outline: 2px solid var(--ring-3); outline-offset: -2px; }
+
+/* The margins keep the scrollbar clear of the resize handles. */
+.mon-body { flex: 1; min-height: 0; margin: 0 5px 12px 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.mon-content { padding: 4px 3px 0 8px; }
+.mon h2 { margin: 8px 6px 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
+.mon-list { margin: 0; padding: 0; list-style: none; }
+.mon-empty { margin: 0 6px 4px; color: var(--text-dim); }
+
+.mon-row { padding: 5px 6px; border-radius: 8px; }
+.mon-row:hover { background: var(--bg-raised); }
+.mon-row.sub { margin-left: 14px; }
+.mon-line { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.mon-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mon-badge {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--provider) 18%, transparent);
+  color: var(--provider);
+  font-size: 10px;
+  font-weight: 600;
+}
+.mon-time { flex: none; color: var(--text-dim); font-size: 11px; }
+.mon-sub { margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-dim); font-size: 11px; }
+.mon-row[data-status="needsInput"] .mon-sub { color: var(--warn); }
+.mon-icon { flex: none; width: 12px; text-align: center; color: var(--text-dim); }
+.mon-row[data-status="completed"] .mon-icon { color: var(--accent-green); }
+.mon-row[data-status="failed"] .mon-icon { color: var(--danger); }
+
+.mon-resize { position: absolute; touch-action: none; }
+.mon-resize-n, .mon-resize-s { left: 12px; right: 12px; height: 5px; cursor: ns-resize; }
+.mon-resize-e, .mon-resize-w { top: 12px; bottom: 12px; width: 5px; cursor: ew-resize; }
+.mon-resize-ne, .mon-resize-nw, .mon-resize-se, .mon-resize-sw { width: 12px; height: 12px; }
+.mon-resize-ne, .mon-resize-sw { cursor: nesw-resize; }
+.mon-resize-nw, .mon-resize-se { cursor: nwse-resize; }
+.mon-resize-n, .mon-resize-ne, .mon-resize-nw { top: 0; }
+.mon-resize-s, .mon-resize-se, .mon-resize-sw { bottom: 0; }
+.mon-resize-e, .mon-resize-ne, .mon-resize-se { right: 0; }
+.mon-resize-w, .mon-resize-nw, .mon-resize-sw { left: 0; }
+/* The grip: two diagonal lines, inside the rounded corner. */
+.mon-resize-se::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 8px;
+  height: 8px;
+  background: linear-gradient(135deg, transparent 45%, currentColor 45% 57%, transparent 57% 70%, currentColor 70% 82%, transparent 82%);
+  color: var(--text-dim);
+  opacity: 0.45;
+}
+.mon-resize-se:hover::after { color: var(--text); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mon * { animation: none !important; }
+}

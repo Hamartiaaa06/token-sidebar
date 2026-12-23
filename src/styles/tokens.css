@@ -1,0 +1,40 @@
+/* Shared design tokens. Owned by foundation; sidebar.css and settings.css consume these. */
+:root {
+  --bg: #0b0b0d;
+  --bg-raised: #151519;
+  --bg-hover: #1e1e24;
+  --line: #2a2a31;
+  --text: #f4f4f6;
+  --text-dim: #9a9aa5;
+  --accent-green: #4ade80;
+  --danger: #ff6b6b;
+  --warn: #fbbf24;
+
+  /* Ring palette, indexed by colorIndex % 8 */
+  --ring-0: #a78bfa; /* purple */
+  --ring-1: #ff7a70; /* coral red */
+  --ring-2: #6ee7b7; /* mint */
+  --ring-3: #60a5fa; /* sky */
+  --ring-4: #fbbf24; /* amber */
+  --ring-5: #f472b6; /* pink */
+  --ring-6: #34d399; /* green */
+  --ring-7: #c4b5fd; /* lilac */
+
+  --font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --radius-pill: 999px;
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  /* --morph-ms is set by src/sidebar/index.ts from src/sidebar/motion.ts, the one source of motion timing. */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --morph-ms: 0ms !important; }
+}
+
+html, body {
+  margin: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  overflow: hidden;
+  user-select: none;
+}

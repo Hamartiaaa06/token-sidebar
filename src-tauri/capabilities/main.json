@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-window",
+  "description": "Least privilege for the two sidebar windows and the agent monitor: listen to backend events. App commands are invoked by name; nothing else is granted.",
+  "windows": ["main", "shortcuts", "monitor"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

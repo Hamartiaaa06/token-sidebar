@@ -1,0 +1,43 @@
+[package]
+name = "token-sidebar"
+version = "0.2.0"
+description = "Claude Code usage limits and projects sidebar"
+edition = "2021"
+rust-version = "1.80"
+
+[lib]
+name = "token_sidebar_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.1", features = ["tray-icon", "image-png"] }
+tauri-plugin-notification = "2.8.1"
+tauri-plugin-autostart = "2.7.0"
+tauri-plugin-single-instance = "2.5.5"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+chrono = { version = "0.4.46", features = ["serde"] }
+walkdir = "2.5"
+# T3 Code's state database, opened read-only.
+rusqlite = { version = "0.32", features = ["bundled"] }
+# Window, monitor and process checks, via raw Win32.
+windows-sys = { version = "0.101", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = "s"
