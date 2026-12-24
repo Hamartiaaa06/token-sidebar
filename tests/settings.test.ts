@@ -92,7 +92,7 @@ describe("active time chart", () => {
 });
 
 describe("saving preferences", () => {
-  const start: Settings = { alertsEnabled: true, startWithWindows: false, openOnHover: true, showAgentMonitor: true };
+  const start: Settings = { alertsEnabled: true, startWithWindows: false, openOnHover: true, showAgentMonitor: true, monitorInBackground: false };
   function setup() {
     const calls: { sent: Settings; ok: () => void; fail: (e: unknown) => void }[] = [];
     const seen: { shown: Settings; error: unknown }[] = [];
@@ -124,6 +124,13 @@ describe("saving preferences", () => {
     const { calls, saver } = setup();
     void saver.change({ showAgentMonitor: false });
     expect(calls[0]?.sent).toEqual({ ...start, showAgentMonitor: false });
+  });
+  it("keeps the background choice when the monitor is hidden", async () => {
+    const { calls, saver } = setup();
+    void saver.change({ monitorInBackground: true });
+    calls[0]?.ok(); await settle();
+    void saver.change({ showAgentMonitor: false });
+    expect(calls[1]?.sent).toEqual({ ...start, monitorInBackground: true, showAgentMonitor: false });
   });
   it("goes back and reports when a save fails", async () => {
     const { calls, seen, saver } = setup();

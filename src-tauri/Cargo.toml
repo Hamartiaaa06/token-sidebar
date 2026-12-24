@@ -1,6 +1,6 @@
 [package]
 name = "token-sidebar"
-version = "0.2.0"
+version = "0.2.1"
 description = "Claude Code usage limits and projects sidebar"
 edition = "2021"
 rust-version = "1.80"

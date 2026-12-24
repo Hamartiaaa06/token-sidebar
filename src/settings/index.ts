@@ -176,7 +176,8 @@ export function mountSettings(root: HTMLElement, backend: Backend): void {
   const alerts = switchRow("s-alerts", "Notify me at 80%", "One Windows notification when a limit reaches 80%.", flip("alertsEnabled"));
   const startup = switchRow("s-startup", "Start with Windows", "Open the sidebar when you sign in.", flip("startWithWindows"));
   const hover = switchRow("s-hover", "Open on hover", "Hover a side tab to open it. Turn off to click to open.", flip("openOnHover"));
-  const monitor = switchRow("s-monitor", "Show Agent Monitor", "A small always-on-top window with your running agents.", flip("showAgentMonitor"));
+  const monitor = switchRow("s-monitor", "Show Agent Monitor", "A small window showing your running agents.", flip("showAgentMonitor"));
+  const background = switchRow("s-monitor-background", "Keep Agent Monitor in the background", "Let other windows cover the monitor. Turn off to keep it on top.", flip("monitorInBackground"));
   const saveError = errorLine(), disconnectError = errorLine();
   const disconnectBtn = h("button", { type: "button", class: "s-btn", onclick: () => { askDisconnect(true); cancelBtn.focus(); } }, "Disconnect");
   const cancelBtn = h("button", { type: "button", class: "s-btn", onclick: () => cancelDisconnect() }, "Cancel");
@@ -194,7 +195,7 @@ export function mountSettings(root: HTMLElement, backend: Backend): void {
     section("Projects", rangeToggle((r) => { range = r; render(); }), projectNote, projectList, footnote),
     section("Active time (est.)", null, chartNote, chart.summary, chart.el));
   const body = h("div", { class: "s-body" }, loadError, data,
-    section("Preferences", null, alerts.el, startup.el, hover.el, monitor.el, saveError, connectedBox));
+    section("Preferences", null, alerts.el, startup.el, hover.el, monitor.el, background.el, saveError, connectedBox));
   const panel = h("div", { class: "s-panel", role: "dialog", tabindex: "-1", "aria-labelledby": "s-heading" },
     h("header", { class: "s-head" }, h("h1", { id: "s-heading" }, "Token Sidebar"),
       h("button", { type: "button", class: "s-close", "aria-label": "Close", onclick: () => close() }, "✕")), body);
@@ -286,6 +287,7 @@ export function mountSettings(root: HTMLElement, backend: Backend): void {
     startup.update(s.startWithWindows);
     hover.update(s.openOnHover);
     monitor.update(s.showAgentMonitor);
+    background.update(s.monitorInBackground);
     setNote(saveError, error === null ? null : `Could not save: ${errText(error)}`);
   }
 

@@ -107,8 +107,9 @@ export const SettingsSchema = z.strictObject({
   startWithWindows: z.boolean(),
   /** Hovering a side tab opens its sidebar. Off: a click does. */
   openOnHover: z.boolean(),
-  /** The always-on-top agent monitor window. */
+  /** Show the agent monitor window. */
   showAgentMonitor: z.boolean(),
+  monitorInBackground: z.boolean(),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 

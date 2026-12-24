@@ -1,4 +1,4 @@
-//! The agent monitor window: a small always-on-top HUD the user can drag anywhere.
+//! The agent monitor window: a small HUD the user can drag anywhere.
 //! Positions are physical screen px. The page sends sizes in logical px.
 use crate::model::{MonitorSize, MonitorState};
 use serde::Deserialize;
@@ -10,7 +10,7 @@ use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromPoint, MONIT
 use windows_sys::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, GetWindowLongPtrW, GetWindowRect, IsWindowVisible, SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_STYLE,
-    HWND_TOPMOST, STYLESTRUCT, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
+    STYLESTRUCT, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
     SW_HIDE, SW_SHOWNOACTIVATE, WM_STYLECHANGING, WS_CAPTION, WS_SYSMENU, WS_THICKFRAME,
 };
 
@@ -126,7 +126,7 @@ fn start_rect(state: MonitorState, w: i32, h: i32, scale: f64, work: RECT) -> RE
 }
 
 fn move_to(hwnd: HWND, r: RECT) -> Result<(), String> {
-    let ok = unsafe { SetWindowPos(hwnd, HWND_TOPMOST, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE) };
+    let ok = unsafe { SetWindowPos(hwnd, std::ptr::null_mut(), r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOACTIVATE | SWP_NOZORDER) };
     if ok == 0 {
         return Err("SetWindowPos failed".into());
     }
@@ -186,7 +186,17 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
 
 /// Show or hide without taking focus, and keep the tray's check mark in step.
 pub fn apply_visibility(app: &AppHandle, on: bool) {
-    if let Some((_, hwnd)) = window(app) {
+    if let Some((w, hwnd)) = window(app) {
+        if on {
+            // Clear the previous layer first. Tao also enforces the bottom layer on activation.
+            if crate::settings::current(app).monitor_in_background {
+                let _ = w.set_always_on_top(false);
+                let _ = w.set_always_on_bottom(true);
+            } else {
+                let _ = w.set_always_on_bottom(false);
+                let _ = w.set_always_on_top(true);
+            }
+        }
         unsafe { ShowWindow(hwnd, if on { SW_SHOWNOACTIVATE } else { SW_HIDE }) };
         if on {
             keep_in_reach(app);
@@ -195,7 +205,7 @@ pub fn apply_visibility(app: &AppHandle, on: bool) {
     crate::tray::sync_monitor(app, on);
 }
 
-/// Keep a visible monitor topmost and on a screen, after a display or taskbar change.
+/// Keep a visible monitor on a screen, after a display or taskbar change.
 pub fn keep_in_reach(app: &AppHandle) {
     let Some((_, hwnd)) = window(app) else { return };
     if unsafe { IsWindowVisible(hwnd) } == 0 {
@@ -206,8 +216,6 @@ pub fn keep_in_reach(app: &AppHandle) {
     let inside = clamped(r.left, r.top, r.right - r.left, r.bottom - r.top, work);
     if (inside.left, inside.top, inside.right, inside.bottom) != (r.left, r.top, r.right, r.bottom) {
         let _ = move_to(hwnd, inside);
-    } else {
-        unsafe { SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE) };
     }
 }
 

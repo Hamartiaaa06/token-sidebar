@@ -44,7 +44,7 @@
     { "kind": "reset", "resetAtMs": 1797840000000, "capturedAtMs": 1797836400000 }
   ],
   "connections": [{ "kind": "notConnected" }, { "kind": "connected" }, { "kind": "otherStatusLine" }, { "kind": "unreadable", "message": "bad" }],
-  "settings": { "alertsEnabled": true, "startWithWindows": false, "openOnHover": true, "showAgentMonitor": true },
+  "settings": { "alertsEnabled": true, "startWithWindows": false, "openOnHover": true, "showAgentMonitor": true, "monitorInBackground": false },
   "windowShape": { "solid": [{ "x": 0, "y": 0, "w": 80, "h": 400 }], "hit": [{ "x": 0, "y": 20, "w": 32, "h": 52 }], "widthPx": 80, "heightPx": 400, "topPx": 150 },
   "shortcutsState": {
     "groups": [

@@ -21,8 +21,8 @@ describe("shared fixture", () => {
   it("requires openOnHover in settings", () => {
     expect(() => fixtureSchemas.settings.parse({ alertsEnabled: true, startWithWindows: false })).toThrow();
   });
-  it("requires showAgentMonitor in settings", () => {
-    expect(() => fixtureSchemas.settings.parse({ alertsEnabled: true, startWithWindows: false, openOnHover: true })).toThrow();
+  it.each(["showAgentMonitor", "monitorInBackground"])("requires %s in settings", (key) => {
+    expect(() => fixtureSchemas.settings.parse({ ...fixtureSchemas.settings.parse(fixture["settings"]), [key]: undefined })).toThrow();
   });
   it("requires the card size in monitorState, which may be null", () => {
     const state = { x: 1, y: 2, collapsed: false };

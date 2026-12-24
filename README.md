@@ -7,7 +7,7 @@ A Windows sidebar that shows how much of your 5-hour and weekly Claude, Gemini a
 - The top three rings are Claude, Gemini and GPT Astra. Each shows its 5-hour limit; hover for the weekly one. The rings below are the projects you used in the last 7 days. A green dot means Claude is working there now.
 - Hover over a ring for details. Click it to pin the card.
 - The gear opens the full window: all projects, active time per day, and preferences.
-- The **Agent Monitor** is a small always-on-top pill that counts your running agents. Click it for who is working, waiting or needs input, and what finished recently. Drag it anywhere. Drag an edge or corner of the open card to resize it, and double-click its bottom-right grip to go back to the automatic size. Turn it off with its ✕, the tray menu or Preferences.
+- The **Agent Monitor** is a small pill that counts your running agents. Click it for who is working, waiting or needs input, and what finished recently. Drag it anywhere. It stays on top by default. In Preferences, turn on **Keep Agent Monitor in the background** to let other windows cover it. Drag an edge or corner of the open card to resize it, and double-click its bottom-right grip to go back to the automatic size. Turn it off with its ✕, the tray menu or Preferences.
 - The tray icon has Show, Agent Monitor, Settings and Quit.
 
 ## Where the numbers come from

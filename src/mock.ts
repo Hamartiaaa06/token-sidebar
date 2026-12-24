@@ -111,7 +111,7 @@ export function createMockBackend(): Backend {
   const count = Number(q.get("projects") ?? SEED.length);
   const scan = q.get("scan") ?? "done";
   let connection: Connection = state === "off" ? { kind: "notConnected" } : state === "other" ? { kind: "otherStatusLine" } : state === "unreadable" ? { kind: "unreadable", message: "settings.json is not valid JSON" } : { kind: "connected" };
-  let settings: Settings = { alertsEnabled: true, startWithWindows: true, openOnHover: true, showAgentMonitor: true };
+  let settings: Settings = { alertsEnabled: true, startWithWindows: true, openOnHover: true, showAgentMonitor: true, monitorInBackground: false };
   let monitor: MonitorState = { x: null, y: null, collapsed: true, widthPx: null, heightPx: null };
   let config: ShortcutsConfig = { groups: [], overrides: {}, hiddenIds: [] };
   let vaulted = false;

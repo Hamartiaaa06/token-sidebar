@@ -125,13 +125,14 @@ pub struct Settings {
     pub start_with_windows: bool,
     /// Hovering a side tab opens its sidebar. Off: a click does.
     pub open_on_hover: bool,
-    /// The always-on-top agent monitor window.
+    /// Show the agent monitor window.
     pub show_agent_monitor: bool,
+    pub monitor_in_background: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { alerts_enabled: true, start_with_windows: false, open_on_hover: true, show_agent_monitor: true }
+        Self { alerts_enabled: true, start_with_windows: false, open_on_hover: true, show_agent_monitor: true, monitor_in_background: false }
     }
 }
 

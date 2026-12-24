@@ -23,6 +23,7 @@ struct Stored {
     start_with_windows: Option<bool>,
     open_on_hover: Option<bool>,
     show_agent_monitor: Option<bool>,
+    monitor_in_background: Option<bool>,
 }
 
 impl From<Stored> for Settings {
@@ -33,6 +34,7 @@ impl From<Stored> for Settings {
             start_with_windows: s.start_with_windows.unwrap_or(d.start_with_windows),
             open_on_hover: s.open_on_hover.unwrap_or(d.open_on_hover),
             show_agent_monitor: s.show_agent_monitor.unwrap_or(d.show_agent_monitor),
+            monitor_in_background: s.monitor_in_background.unwrap_or(d.monitor_in_background),
         }
     }
 }
@@ -86,6 +88,7 @@ pub fn save_to(path: &Path, settings: &Settings) -> Result<(), String> {
     fields.insert("alertsEnabled".into(), settings.alerts_enabled.into());
     fields.insert("startWithWindows".into(), settings.start_with_windows.into());
     fields.insert("openOnHover".into(), settings.open_on_hover.into());
+    fields.insert("monitorInBackground".into(), settings.monitor_in_background.into());
     fields.insert("showAgentMonitor".into(), settings.show_agent_monitor.into());
     write_json_atomic(path, &fields)
 }
@@ -149,7 +152,7 @@ pub fn set_settings(app: AppHandle, settings: Settings) -> Result<Settings, Stri
     }
     save_to(&settings_path(&app)?, &settings)?;
     *CURRENT.lock().unwrap_or_else(|p| p.into_inner()) = Some(settings.clone());
-    if previous.show_agent_monitor != settings.show_agent_monitor {
+    if previous.show_agent_monitor != settings.show_agent_monitor || previous.monitor_in_background != settings.monitor_in_background {
         crate::monitor::apply_visibility(&app, settings.show_agent_monitor);
     }
     let _ = app.emit(EVENT_SETTINGS_CHANGED, &settings);
@@ -171,7 +174,7 @@ mod tests {
     }
 
     fn sample() -> Settings {
-        Settings { alerts_enabled: false, start_with_windows: true, open_on_hover: false, show_agent_monitor: false }
+        Settings { alerts_enabled: false, start_with_windows: true, open_on_hover: false, show_agent_monitor: false, monitor_in_background: false }
     }
 
     #[test]
@@ -230,7 +233,7 @@ mod tests {
         let d = dir();
         let p = d.path().join("settings.json");
         std::fs::write(&p, r#"{"alertsEnabled":false,"startWithWindows":true}"#).unwrap();
-        assert_eq!(load_from(&p), Loaded::Ok(Settings { alerts_enabled: false, start_with_windows: true, open_on_hover: true, show_agent_monitor: true }));
+        assert_eq!(load_from(&p), Loaded::Ok(Settings { alerts_enabled: false, start_with_windows: true, open_on_hover: true, show_agent_monitor: true, monitor_in_background: false }));
     }
 
     #[test]
@@ -242,6 +245,17 @@ mod tests {
         let hidden = Settings { show_agent_monitor: false, ..Settings::default() };
         save_to(&p, &hidden).unwrap();
         assert_eq!(load_from(&p), Loaded::Ok(hidden));
+    }
+
+    #[test]
+    fn background_mode_is_opt_in_and_survives_reload() {
+        let d = dir();
+        let p = d.path().join("settings.json");
+        std::fs::write(&p, r#"{"showAgentMonitor":true}"#).unwrap();
+        assert_eq!(load_from(&p), Loaded::Ok(Settings::default()));
+        let background = Settings { monitor_in_background: true, ..Settings::default() };
+        save_to(&p, &background).unwrap();
+        assert_eq!(load_from(&p), Loaded::Ok(background));
     }
 
     #[test]
